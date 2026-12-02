@@ -9,6 +9,9 @@ import {
   MANIPULATIONS,
   type Manipulation,
   NEUTRAL,
+  PRESETS,
+  type Preset,
+  presetSettings,
   type Settings,
 } from "./manipulate";
 import {
@@ -166,6 +169,8 @@ export function HashDemo() {
   const t = useT();
   const [source, setSource] = useState<Source>("sample");
   const [controls, setControls] = useState<Settings>(INITIAL);
+  // The chosen example, until any control is changed by hand.
+  const [preset, setPreset] = useState<string | null>(null);
   const [own, setOwn] = useState<HTMLImageElement | null>(null);
   const [seen, setSeen] = useState<{ original: SeenImage; copy: SeenImage } | null>(null);
   const hashes = useMemo(
@@ -219,6 +224,12 @@ export function HashDemo() {
     });
   }, [source, own, controls]);
 
+  function choose(p: Preset) {
+    setControls(presetSettings(p));
+    setSource(p.different ? "different" : "sample");
+    setPreset(p.id);
+  }
+
   function onFile(file: File | undefined) {
     if (!file) return;
     const url = URL.createObjectURL(file);
@@ -227,6 +238,7 @@ export function HashDemo() {
       URL.revokeObjectURL(url);
       setOwn(img);
       setSource("own");
+      setPreset(null);
     };
     img.onerror = () => URL.revokeObjectURL(url);
     img.src = url;
@@ -288,6 +300,23 @@ export function HashDemo() {
         </p>
       )}
 
+      <fieldset className="demo-group">
+        <legend>{t(demo.presetsHeading)}</legend>
+        <div className="demo-switches">
+          {PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className="button"
+              aria-pressed={preset === p.id}
+              onClick={() => choose(p)}
+            >
+              {t(p.label)}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
       {(["paper", "extra"] as const).map((origin) => {
         const group = MANIPULATIONS.filter((m) => m.origin === origin);
         const control = (m: (typeof MANIPULATIONS)[number]) => (
@@ -295,7 +324,10 @@ export function HashDemo() {
             key={m.id}
             m={m}
             value={controls[m.id]}
-            onChange={(v) => setControls({ ...controls, [m.id]: v })}
+            onChange={(v) => {
+              setControls({ ...controls, [m.id]: v });
+              setPreset(null);
+            }}
           />
         );
         // Buttons sit together in one row so the sliders below keep a clean two-column grid.
@@ -317,11 +349,21 @@ export function HashDemo() {
           type="button"
           className="button"
           aria-pressed={source === "different"}
-          onClick={() => setSource(source === "different" ? "sample" : "different")}
+          onClick={() => {
+            setSource(source === "different" ? "sample" : "different");
+            setPreset(null);
+          }}
         >
           {t(demo.different)}
         </button>
-        <button type="button" className="button" onClick={() => setControls(NEUTRAL)}>
+        <button
+          type="button"
+          className="button"
+          onClick={() => {
+            setControls(NEUTRAL);
+            setPreset(null);
+          }}
+        >
           {t(demo.reset)}
         </button>
         <label className="button file-button">

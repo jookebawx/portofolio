@@ -179,6 +179,28 @@ const toSettings = (pick: (m: Manipulation) => number) =>
 export const NEUTRAL: Settings = toSettings((m) => m.neutral);
 export const INITIAL: Settings = toSettings((m) => m.initial);
 
+// One-click examples, one per generator family in the paper. Unlisted controls stay neutral;
+// `different` also swaps the source to the unrelated picture.
+export interface Preset {
+  id: string;
+  label: Localized;
+  settings: Partial<Settings>;
+  different?: boolean;
+}
+export const PRESETS: readonly Preset[] = [
+  { id: "exact", label: demo.presetExact, settings: {} },
+  { id: "flip", label: demo.presetFlip, settings: { flipH: 1 } },
+  { id: "rotate", label: demo.presetRotate, settings: { rotate: 90 } },
+  { id: "crop", label: demo.presetCrop, settings: { crop: 20 } },
+  { id: "shrink", label: demo.presetShrink, settings: { shrink: 70 } },
+  { id: "border", label: demo.presetBorder, settings: { border: 8 } },
+  { id: "overlay", label: demo.presetOverlay, settings: { overlay: 1 } },
+  { id: "pixelate", label: demo.presetPixelate, settings: { pixelation: 10 } },
+  { id: "colour", label: demo.presetColour, settings: { saturation: 0 } },
+  { id: "unrelated", label: demo.presetUnrelated, settings: {}, different: true },
+];
+export const presetSettings = (p: Preset): Settings => ({ ...NEUTRAL, ...p.settings });
+
 export interface ColourFactors {
   saturation: number;
   contrast: number;

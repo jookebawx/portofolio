@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { adjustColour, INITIAL, MANIPULATIONS, NEUTRAL } from "./manipulate";
+import {
+  adjustColour,
+  INITIAL,
+  MANIPULATIONS,
+  NEUTRAL,
+  PRESETS,
+  presetSettings,
+} from "./manipulate";
 
 const ONE = { saturation: 1, contrast: 1, brightness: 1, hue: 0 };
 const pixels = () =>
@@ -44,5 +51,28 @@ describe("table", () => {
       expect(m.label.en.length).toBeGreaterThan(0);
       expect(m.label.ja.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("presets", () => {
+  it("only set known controls to values inside their range", () => {
+    for (const p of PRESETS) {
+      for (const [id, value] of Object.entries(p.settings)) {
+        const m = MANIPULATIONS.find((x) => x.id === id);
+        expect(m, `${p.id}: unknown control ${id}`).toBeDefined();
+        if (m?.kind === "range") {
+          expect(value).toBeGreaterThanOrEqual(m.min);
+          expect(value).toBeLessThanOrEqual(m.max);
+        } else if (m?.kind === "choice") {
+          expect(m.choices).toContain(value);
+        } else {
+          expect([0, 1]).toContain(value);
+        }
+      }
+    }
+  });
+  it("applies the exact preset as the neutral settings", () => {
+    const exact = PRESETS.find((p) => p.id === "exact");
+    expect(exact && presetSettings(exact)).toEqual(NEUTRAL);
   });
 });
