@@ -77,3 +77,12 @@ Motion makes the grid and the type feel deliberate. It is structural, happens on
 - Skip link, visible focus rings, 44px minimum touch targets and reduced-motion support.
 - Honest status labels, backed by a local source ledger that is not committed.
 - Print styles for the CV.
+
+## Maintenance notes
+
+- All public text lives in `src/content/site.ts`. Every user-visible string is a `Localized` value (`{ en, ja }`, see `src/content/i18n.ts`), so a missing translation is a type error. Use `same("text")` for text identical in both languages.
+- Publication status wording and peer-review truth live once, in `STATUS`. Add a publication by adding an entry to `publications` with a status.
+- `src/i18n/LanguageProvider.tsx` owns the language, stores it in `localStorage` key `lang`, falls back to the browser language, and sets `<html lang>`. Components read text with `useT()`.
+- `src/demo/hashes.ts` holds the hash functions and the Gate rule; `inspect` returns the intermediate steps drawn by `src/demo/SeesPanel.tsx`. `src/demo/HashDemo.tsx` is the demo UI.
+- Inter Tight is self-hosted through `@fontsource-variable/inter-tight`.
+- The CV is `public/cv/Samuel_Sanjaya_CV.pdf`.
