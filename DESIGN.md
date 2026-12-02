@@ -85,6 +85,8 @@ Motion makes the grid and the type feel deliberate. It is structural, happens on
 - Publication status wording and peer-review truth live once, in `STATUS`. Add a publication by adding an entry to `publications` with a status.
 - `src/i18n/LanguageProvider.tsx` owns the language, stores it in `localStorage` key `lang`, falls back to the browser language, and sets `<html lang>`. Components read text with `useT()`.
 - `src/demo/hashes.ts` holds the hash functions and the Gate rule; `inspect` returns the intermediate steps drawn by `src/demo/SeesPanel.tsx`. `src/demo/HashDemo.tsx` is the demo UI.
+- `PRESETS` in `src/demo/manipulate.ts` holds the Gate demo's one-click examples as partial settings over `NEUTRAL`; the preset row, its `aria-pressed` state and the unit test all read that table. Add an example by adding a row.
+- The resolver demo is `src/demo/ResolverDemo.tsx` over the pure `src/demo/resolver.ts` (SHA-256, an in-memory registry, seed records with placeholder addresses). Nothing leaves the browser and a reload resets the registry. The Demo page shows it before the Gate demo, each as an h2 section (`#resolver`, `#gate`).
 - Inter Tight is self-hosted through `@fontsource-variable/inter-tight`.
 - The CV is `public/cv/Samuel_Sanjaya_CV.pdf`.
 - Pages are routes. `src/routes.json` owns the paths (`""` is Home); `src/routes.tsx` is the route table (id, path, localized nav label, localized `document.title`, page component) that the nav, the title, the active link and `scripts/copy-routes.mjs` all derive from. Page components live in `src/pages.tsx`.

@@ -7,7 +7,7 @@ Personal site of Samuel Sanjaya, PhD student at the University of Tsukuba resear
 ## What's on it
 
 - Separate pages for research, the demo, publications and talks (with links to the peer-reviewed papers), and about/CV
-- An interactive demo of the Gate stage from "Preliminary Study of Source NFT Identification for Copyminted Images" (CSS 2026): manipulate an image and watch four perceptual hashes (pHash, aHash, HSV hash, sHash) respond. It runs entirely in the browser; no image is uploaded.
+- Two interactive demos. A simulated resolver contract from "Resolver Contract: Toward an NFT Verification Method with Enhanced Linkability" (CryptoEx, IEEE ICBC 2025) hashes a file with SHA-256 and looks it up in an in-memory registry. A demo of the Gate stage from "Preliminary Study of Source NFT Identification for Copyminted Images" (CSS 2026): manipulate an image and watch four perceptual hashes (pHash, aHash, HSV hash, sHash) respond. It runs entirely in the browser; no image is uploaded.
 - English and Japanese versions
 - A downloadable CV, with contact links on every page
 
