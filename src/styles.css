@@ -1556,3 +1556,133 @@ h4 {
     width: 14px;
   }
 }
+
+/* Demo page: the two demo sections and the resolver demo */
+.demo-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  scroll-margin-top: 16px;
+}
+
+.demo-section > h2 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.resolver-step {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.resolver-nft {
+  display: grid;
+  grid-template-columns: minmax(0, 256px) minmax(0, 1fr);
+  gap: var(--gutter);
+  align-items: start;
+}
+
+.resolver-nft canvas,
+.resolver-empty {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--rule);
+}
+
+.resolver-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border: 1px dashed var(--off-white);
+  background: var(--ground);
+  text-align: center;
+}
+
+.resolver-nft-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.resolver-record {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.resolver-record dt {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.resolver-record dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--off-white);
+}
+
+.resolver code {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.resolver-chain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.resolver-chain li {
+  padding: 4px 12px;
+  border: 1px solid var(--off-white);
+}
+
+.resolver-chain li + li::before {
+  content: "→" / "";
+  margin-right: 8px;
+}
+
+.resolver-chain li[data-broken] {
+  border-style: dashed;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.resolver-result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.resolver-hash {
+  display: block;
+  margin-top: 4px;
+}
+
+.resolver-records {
+  display: grid;
+  gap: 16px;
+}
+
+.resolver-records li {
+  padding-left: 16px;
+  border-left: 1px solid var(--off-white);
+}
+
+@media (max-width: 640px) {
+  .resolver-nft {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

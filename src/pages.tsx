@@ -3,6 +3,7 @@ import type { Lang, Localized } from "./content/i18n";
 import {
   awards,
   cv,
+  demo,
   experience,
   homeLinks,
   pages,
@@ -10,6 +11,7 @@ import {
   projects,
   publications,
   researchFigures,
+  resolver,
   sections,
   STATUS,
   ui,
@@ -17,6 +19,7 @@ import {
   type Publication,
 } from "./content/site";
 import { HashDemo } from "./demo/HashDemo";
+import { ResolverDemo } from "./demo/ResolverDemo";
 import { useLang, useT } from "./i18n/LanguageProvider";
 import { hrefFor, routePaths } from "./paths";
 
@@ -220,10 +223,48 @@ export function ResearchPage() {
   );
 }
 
+// An h2 block inside the Demo page, a jump target for the list under the h1.
+function DemoSection({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: Localized;
+  children: ReactNode;
+}) {
+  const t = useT();
+  return (
+    <section id={id} className="demo-section" aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`}>{t(title)}</h2>
+      {children}
+    </section>
+  );
+}
+
 export function DemoPage() {
+  const t = useT();
+  const jumps = [
+    { id: "resolver", label: resolver.jumpResolver },
+    { id: "gate", label: resolver.jumpGate },
+  ];
   return (
     <Section id="demo" title={pages.demo} level={1}>
-      <HashDemo />
+      <ul className="actions" aria-label={t(resolver.jumpLabel)}>
+        {jumps.map(({ id, label }) => (
+          <li key={id}>
+            <a className="button" href={`${hrefFor(routePaths.demo)}#${id}`}>
+              {t(label)}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <DemoSection id="resolver" title={resolver.title}>
+        <ResolverDemo />
+      </DemoSection>
+      <DemoSection id="gate" title={demo.title}>
+        <HashDemo />
+      </DemoSection>
     </Section>
   );
 }

@@ -83,8 +83,8 @@ export const homeLinks = {
     ja: "課題、2つの図、CSS 2026の結果。",
   },
   demo: {
-    en: "Try the Gate stage on an image and an altered copy.",
-    ja: "画像と加工した複製でGate段階を試せます。",
+    en: "Try the resolver contract on a file, and the Gate stage on an altered copy.",
+    ja: "ファイルでリゾルバコントラクトを、加工した複製でGate段階を試せます。",
   },
   publications: {
     en: "Four publications and talks, with their review status.",
@@ -616,6 +616,87 @@ export const demo = {
     en: "red-orange|yellow-green|green|cyan-blue|blue-violet|magenta",
     ja: "赤橙|黄緑|緑|青緑|青紫|マゼンタ",
   },
+} as const satisfies Record<string, Localized>;
+
+export const resolver = {
+  title: { en: "Try the resolver contract", ja: "リゾルバコントラクトを試す" },
+  intro: {
+    en: 'From "Resolver Contract: Toward an NFT Verification Method with Enhanced Linkability" (CryptoEx, IEEE ICBC 2025) and its journal version.',
+    ja: "「Resolver Contract: Toward an NFT Verification Method with Enhanced Linkability」（CryptoEx、IEEE ICBC 2025）とその論文誌版にもとづきます。",
+  },
+  simulated: {
+    en: "Simulated in your browser: no blockchain is contacted and no file is uploaded.",
+    ja: "ブラウザ内のシミュレーションです。ブロックチェーンには接続せず、ファイルもアップロードしません。",
+  },
+  jumpLabel: { en: "On this page", ja: "このページの内容" },
+  jumpResolver: { en: "Resolver contract", ja: "リゾルバコントラクト" },
+  jumpGate: { en: "Gate stage", ja: "Gate段階" },
+  stepNft: { en: "1. An NFT and its asset", ja: "1. NFTとその作品ファイル" },
+  nftExplain: {
+    en: "An NFT stores a tokenURI. It leads to a metadata file, and the metadata holds the image URL. The asset itself carries no link back to its NFT.",
+    ja: "NFTが持つのはtokenURIです。これがメタデータを指し、メタデータに画像のURLが入っています。作品ファイルの側には、NFTへ戻るリンクがありません。",
+  },
+  chainTokenUri: { en: "tokenURI", ja: "tokenURI" },
+  chainMetadata: { en: "Metadata", ja: "メタデータ" },
+  chainImage: { en: "Image URL", ja: "画像URL" },
+  brokenUrl: { en: "Break the metadata URL", ja: "メタデータURLを切断" },
+  emptyNft: {
+    en: "Empty NFT: the token record still exists, but its image can no longer be reached.",
+    ja: "空のNFT：トークンの記録は残っていますが、画像に到達できません。",
+  },
+  artworkAlt: {
+    en: "Sample artwork, shown as a canvas",
+    ja: "サンプル作品（キャンバス表示）",
+  },
+  record: { en: "NFT record", ja: "NFTの記録" },
+  chain: { en: "Chain", ja: "チェーン" },
+  contract: { en: "Contract", ja: "コントラクト" },
+  tokenId: { en: "Token ID", ja: "トークンID" },
+  chainId: { en: "chain ID {id}", ja: "チェーンID {id}" },
+  placeholders: {
+    en: "Contract addresses and token IDs are made-up placeholders.",
+    ja: "コントラクトアドレスとトークンIDは架空のダミーです。",
+  },
+  stepVerify: {
+    en: "2. Verify an asset with the resolver",
+    ja: "2. リゾルバで作品ファイルを照合する",
+  },
+  verifyExplain: {
+    en: "The resolver maps the SHA-256 hash of a file to the NFT records registered for it.",
+    ja: "リゾルバは、ファイルのSHA-256ハッシュを、登録されているNFTの記録に対応づけます。",
+  },
+  useSample: { en: "Use the sample artwork", ja: "サンプル作品を使う" },
+  useEdit: { en: "Use a one-pixel edit", ja: "1ピクセルだけ変えたものを使う" },
+  useOwn: { en: "Use your own file", ja: "自分のファイルを使う" },
+  fileLabel: { en: "File", ja: "ファイル" },
+  sampleName: { en: "Sample artwork", ja: "サンプル作品" },
+  editName: { en: "Sample artwork, one pixel changed", ja: "サンプル作品（1ピクセル変更）" },
+  hash: { en: "SHA-256", ja: "SHA-256" },
+  found: { en: "NFT records found for this file", ja: "このファイルに登録されているNFTの記録" },
+  notFound: {
+    en: "No NFT record for this exact file",
+    ja: "このファイルそのものに対応するNFTの記録はありません",
+  },
+  urlNote: {
+    en: "The resolver works from the file itself, so a broken URL does not matter.",
+    ja: "リゾルバはファイルそのものを使うため、URLが切れていても影響しません。",
+  },
+  register: { en: "Register this file", ja: "このファイルを登録する" },
+  registered: {
+    en: "Registered under a made-up record. It stays in this page's memory until you reload.",
+    ja: "架空の記録として登録しました。ページを再読み込みするまで、このページのメモリ上にだけ残ります。",
+  },
+  registrant: { en: "Registered by", ja: "登録者" },
+  signatureNote: {
+    en: "The journal version adds signature-based registration, so entries are attributable. This simulation stores a placeholder registrant and checks no signature.",
+    ja: "論文誌版では署名にもとづく登録を加え、登録内容の主体を特定できるようにしています。このシミュレーションでは登録者にダミーの値を保存するだけで、署名の検証は行いません。",
+  },
+  stepNext: { en: "3. Beyond exact matches", ja: "3. 完全一致のその先" },
+  closing: {
+    en: "An exact hash changes completely after a one-pixel edit. Finding the source of altered copies needs perceptual hashes: try the Gate stage below.",
+    ja: "完全一致のハッシュは、1ピクセルの編集で全く別の値になります。加工された複製の元を探すには知覚ハッシュが必要です。下のGate段階を試してください。",
+  },
+  gateLink: { en: "Go to the Gate stage", ja: "Gate段階へ" },
 } as const satisfies Record<string, Localized>;
 
 export const ui = {

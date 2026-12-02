@@ -33,7 +33,7 @@ const HASH_LABEL: Record<HashId, string> = {
   sHash: "sHash",
 };
 
-const SIZE = 128;
+export const SIZE = 128;
 
 type Source = "sample" | "different" | "own";
 
@@ -73,7 +73,7 @@ function bitGrids({ original, copy }: { original: Hashes; copy: Hashes }) {
   return grids;
 }
 
-function drawProcedural(ctx: CanvasRenderingContext2D, seed: number) {
+export function drawProcedural(ctx: CanvasRenderingContext2D, seed: number) {
   let s = seed;
   const rand = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
   ctx.fillStyle = `hsl(${Math.floor(rand() * 360)} 45% 30%)`;
@@ -246,7 +246,6 @@ export function HashDemo() {
 
   return (
     <div className="demo">
-      <h3>{t(demo.title)}</h3>
       <p className="lead">{t(demo.intro)}</p>
       <p className="muted">{t(demo.rule)}</p>
 

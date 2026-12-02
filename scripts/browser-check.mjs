@@ -309,6 +309,94 @@ try {
   );
   await page.setViewportSize(wide);
 
+  // Resolver demo: the sample is registered on two chains, a one-pixel edit is not, and a broken
+  // metadata URL empties the NFT card without touching the lookup.
+  await page.goto(url(routePaths.demo), { waitUntil: "networkidle" });
+  assert((await page.locator("h1").count()) === 1, "Demo page should keep one h1");
+  assert(
+    (await page.locator("main h2").allTextContents()).join("|") ===
+      "Try the resolver contract|Try the Gate stage",
+    "Demo page should show the resolver demo, then the Gate demo",
+  );
+  const resolverPanel = page.locator("#resolver");
+  const hashShown = () => resolverPanel.locator("[data-hash]").textContent();
+  await resolverPanel.getByRole("button", { name: "Use the sample artwork" }).click();
+  await resolverPanel.locator("[data-records] li").first().waitFor();
+  const records = await resolverPanel.locator("[data-records]").textContent();
+  assert(
+    (await resolverPanel.locator("[data-records] li").count()) === 2 &&
+      /Ethereum mainnet/.test(records ?? "") &&
+      /Polygon/.test(records ?? ""),
+    `Sample artwork should have records on two chains, got ${records}`,
+  );
+  const sampleHash = await hashShown();
+  assert(/^[0-9a-f]{64}$/.test(sampleHash ?? ""), `Unexpected hash ${sampleHash}`);
+  await resolverPanel.getByRole("button", { name: "Use a one-pixel edit" }).click();
+  await resolverPanel.locator("[data-no-record]").waitFor();
+  assert((await hashShown()) !== sampleHash, "A one-pixel edit should change the hash");
+  assert(
+    /No NFT record for this exact file/.test(
+      (await resolverPanel.locator("[data-no-record]").textContent()) ?? "",
+    ),
+    "A one-pixel edit should have no record",
+  );
+  assert((await resolverPanel.locator("[data-empty-nft]").count()) === 0, "NFT starts intact");
+  await resolverPanel.getByRole("button", { name: "Break the metadata URL" }).click();
+  await resolverPanel.locator("[data-empty-nft]").waitFor();
+  assert(
+    (await resolverPanel.locator(".resolver-nft canvas").count()) === 0,
+    "A broken URL should remove the image",
+  );
+  assert(
+    (await resolverPanel.locator("[data-no-record]").count()) === 1,
+    "The toggle should not change the lookup result",
+  );
+  await resolverPanel.getByRole("button", { name: "Use the sample artwork" }).click();
+  await resolverPanel.locator("[data-records] li").first().waitFor();
+  assert(
+    (await resolverPanel.locator("[data-records] li").count()) === 2 &&
+      (await hashShown()) === sampleHash,
+    "With the URL broken, the sample should still resolve to two records",
+  );
+  await resolverPanel.getByRole("button", { name: "Use a one-pixel edit" }).click();
+  await resolverPanel.getByRole("button", { name: "Register this file" }).click();
+  assert(
+    (await resolverPanel.locator("[data-records] li").count()) === 1,
+    "Registering the edit should add one record for it",
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  const resolverNarrow = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+  assert(
+    resolverNarrow.content <= resolverNarrow.viewport,
+    `Overflow at 390px with the resolver demo: ${resolverNarrow.content}px`,
+  );
+  await page.setViewportSize(wide);
+
+  // Presets: Flipped moves a distance and is marked pressed until a control is touched by hand;
+  // Exact copy gives four zero distances.
+  await toggle("Flipped").click();
+  assert(
+    (await distances()).some((d) => d > 0),
+    "The Flipped preset changed no distance",
+  );
+  assert(
+    (await toggle("Flipped").getAttribute("aria-pressed")) === "true",
+    "The chosen preset should be pressed",
+  );
+  await page.locator("#demo-crop").fill("25");
+  assert(
+    (await toggle("Flipped").getAttribute("aria-pressed")) === "false",
+    "Moving a slider should clear the preset",
+  );
+  await toggle("Exact copy").click();
+  assert(
+    (await distances()).length === 4 && (await distances()).every((d) => d === 0),
+    `Exact copy should give four zero distances, got ${await distances()}`,
+  );
+
   // Deep links: every URL loads directly with 200 and its own h1.
   const h1Of = {
     home: profile.name,
@@ -398,6 +486,12 @@ try {
   assert(
     await page.getByRole("heading", { name: "ハッシュから見た画像", level: 4 }).isVisible(),
     "Japanese panel heading is not visible",
+  );
+  assert(
+    await page
+      .getByRole("heading", { name: "リゾルバコントラクトを試す", level: 2 })
+      .isVisible(),
+    "Japanese resolver title is not visible",
   );
   assert(
     (await page.locator(".header-kana").textContent()) === profile.nameKana,
