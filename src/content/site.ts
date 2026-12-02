@@ -64,23 +64,44 @@ export const sections = {
   software: { en: "Software", ja: "ソフトウェア" },
   experience: { en: "Experience and teaching", ja: "経歴・教育活動" },
   awards: { en: "Awards and funding", ja: "受賞・研究助成" },
-  cv: { en: "CV", ja: "履歴" },
   contact: { en: "Contact", ja: "連絡先" },
 } as const satisfies Record<string, Localized>;
 
-export const navigation = [
-  { id: "research", label: sections.research },
-  { id: "publications", label: { en: "Publications", ja: "論文・発表" } },
-  { id: "software", label: sections.software },
-  { id: "cv", label: sections.cv },
-  { id: "contact", label: sections.contact },
-] as const satisfies ReadonlyArray<{ id: keyof typeof sections; label: Localized }>;
+// Nav labels and h1 text per page; the route table (src/routes.tsx) attaches paths and components.
+export const pages = {
+  home: { en: "Home", ja: "ホーム" },
+  research: sections.research,
+  demo: { en: "Demo", ja: "デモ" },
+  publications: { en: "Publications", ja: "論文・発表" },
+  about: { en: "About", ja: "経歴" },
+} as const satisfies Record<string, Localized>;
+
+// One factual line per page, shown under its link on Home.
+export const homeLinks = {
+  research: {
+    en: "The problem, two figures and the CSS 2026 results.",
+    ja: "課題、2つの図、CSS 2026の結果。",
+  },
+  demo: {
+    en: "Try the Gate stage on an image and an altered copy.",
+    ja: "画像と加工した複製でGate段階を試せます。",
+  },
+  publications: {
+    en: "Four publications and talks, with their review status.",
+    ja: "4件の論文・発表と、その査読状況。",
+  },
+  about: {
+    en: "Education, experience, awards, methods and the CV.",
+    ja: "学歴、経歴、受賞、手法、履歴書。",
+  },
+} as const satisfies Record<string, Localized>;
 
 export const profile = {
   name: "Samuel Sanjaya",
+  nameKana: "サムエル・サンジャヤ",
   role: {
-    en: "PhD student · Blockchain researcher",
-    ja: "博士後期課程 · ブロックチェーン研究者",
+    en: "PhD student · Blockchain researcher · University of Tsukuba",
+    ja: "筑波大学 博士後期課程 · ブロックチェーン研究者",
   },
   affiliation: { en: "University of Tsukuba", ja: "筑波大学" },
   program: {
@@ -595,11 +616,8 @@ export const ui = {
   copyBibtex: { en: "Copy BibTeX", ja: "BibTeXをコピー" },
   copied: { en: "Copied", ja: "コピーしました" },
   presentedBy: { en: "Presented by Samuel Sanjaya", ja: "発表者：Samuel Sanjaya" },
-  getInTouch: { en: "Get in touch", ja: "お問い合わせ" },
-  contactText: {
-    en: "I'm open to research conversations about blockchain verification, NFT integrity, and source-identification methods.",
-    ja: "ブロックチェーンの検証、NFTの完全性、参照元識別手法に関する研究のご相談を歓迎します。",
-  },
+  notFound: { en: "Page not found.", ja: "ページが見つかりません。" },
+  backHome: { en: "Back to home", ja: "ホームへ戻る" },
   footer: {
     en: "No analytics, no trackers, no remote data collection.",
     ja: "アクセス解析、トラッカー、外部へのデータ送信はありません。",
@@ -614,6 +632,6 @@ export const ui = {
   results: { en: "Results", ja: "結果" },
   pageTitle: {
     en: "Samuel Sanjaya — Blockchain researcher",
-    ja: "Samuel Sanjaya — ブロックチェーン研究者",
+    ja: "サムエル・サンジャヤ — ブロックチェーン研究者",
   },
 } as const satisfies Record<string, Localized>;

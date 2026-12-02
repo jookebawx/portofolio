@@ -1,7 +1,6 @@
 import { flushSync } from "react-dom";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Lang, Localized } from "../content/i18n";
-import { ui } from "../content/site";
 
 interface LanguageValue {
   lang: Lang;
@@ -26,7 +25,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = ui.pageTitle[lang];
   }, [lang]);
 
   const setLang = (next: Lang) => {
