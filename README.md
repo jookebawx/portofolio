@@ -6,10 +6,10 @@ Personal site of Samuel Sanjaya, PhD student at the University of Tsukuba resear
 
 ## What's on it
 
-- Research, publications and talks, with links to the peer-reviewed papers
+- Separate pages for research, the demo, publications and talks (with links to the peer-reviewed papers), and about/CV
 - An interactive demo of the Gate stage from "Preliminary Study of Source NFT Identification for Copyminted Images" (CSS 2026): manipulate an image and watch four perceptual hashes (pHash, aHash, HSV hash, sHash) respond. It runs entirely in the browser; no image is uploaded.
 - English and Japanese versions
-- A downloadable CV
+- A downloadable CV, with contact links on every page
 
 ## Built with
 

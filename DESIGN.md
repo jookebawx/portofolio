@@ -56,8 +56,9 @@ Reference mockup (private): <https://claude.ai/artifact/VznkPzyfJrpJz49jyKg1gk#a
 
 - **Published block:** solid `accent`, `ground` text, index number top left, status top right, title and venue at the bottom.
 - **Working block:** `ground` fill with a 1px `off-white` outline and `off-white` text. Same anatomy, smaller title. On hover and focus it inverts to an `off-white` fill with `ground` text.
-- **Header row:** name in 700, role and location in `muted`, navigation right-aligned.
-- **Footer row:** four 3-column cells, each a bold label over one `muted` line.
+- **Header row:** the name as an 800-weight wordmark linking Home (katakana beside it in `muted` in Japanese), then the page navigation right-aligned, the current page marked with `aria-current`.
+- **Home links row:** four 3-column cells, each a bold page name over one `muted` line, linking to Research, Demo, Publications and About.
+- **Footer:** the contact links (email, GitHub, LinkedIn) on every page, then the privacy line.
 
 ## Motion
 
@@ -86,3 +87,7 @@ Motion makes the grid and the type feel deliberate. It is structural, happens on
 - `src/demo/hashes.ts` holds the hash functions and the Gate rule; `inspect` returns the intermediate steps drawn by `src/demo/SeesPanel.tsx`. `src/demo/HashDemo.tsx` is the demo UI.
 - Inter Tight is self-hosted through `@fontsource-variable/inter-tight`.
 - The CV is `public/cv/Samuel_Sanjaya_CV.pdf`.
+- Pages are routes. `src/routes.json` owns the paths (`""` is Home); `src/routes.tsx` is the route table (id, path, localized nav label, localized `document.title`, page component) that the nav, the title, the active link and `scripts/copy-routes.mjs` all derive from. Page components live in `src/pages.tsx`.
+- Routing is a small pushState router in `src/App.tsx`, with no library. Links are real `<a href>` with the base prefix; same-origin clicks to a known route are intercepted, and navigation scrolls to the top (or the `#anchor`) and focuses `<main>`. GitHub Pages has no rewrites, so `npm run build` copies `dist/index.html` into `dist/<path>/index.html` for every route and to `dist/404.html`.
+- To add a page: add its path to `src/routes.json`, its label to `pages` in `src/content/site.ts`, a component in `src/pages.tsx` (first block is a `Section` with `level={1}`), and an entry in `src/routes.tsx`. Add it to `scripts/browser-check.mjs`'s `h1Of` map.
+- Every page has one h1: the name on Home, the page title elsewhere. Contact lives in the footer, not in a section.
