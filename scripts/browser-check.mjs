@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { chromium } from "playwright-core";
@@ -31,6 +31,8 @@ const loader = await createServer({
 });
 const { profile } = await loader.ssrLoadModule("/src/content/site.ts");
 await loader.close();
+// src/routes.json owns the route paths ("" is Home).
+const routePaths = JSON.parse(readFileSync("src/routes.json", "utf8"));
 
 const screenshotDirectory = join(tmpdir(), "portfolio-browser-check-20260801");
 mkdirSync(screenshotDirectory, { recursive: true });
@@ -44,6 +46,7 @@ const server = await preview({
 });
 
 const siteUrl = server.resolvedUrls?.local[0] ?? "http://127.0.0.1:4173/";
+const url = (path) => new URL(path ? `${path}/` : "", siteUrl).href;
 let browser;
 
 // Motion checks: reveals complete, reduced motion shows everything at once, no overflow at 390px.
@@ -53,7 +56,7 @@ async function checkMotion() {
       .evaluate(() =>
         [
           ...document.querySelectorAll(
-            "[data-reveal], [data-reveal] .flow-box, .section > h2, .section-body, .hl > span",
+            "[data-reveal], [data-reveal] .flow-box, .section > :is(h1, h2), .section-body, .hl > span",
           ),
         ].filter((el) => getComputedStyle(el).opacity !== "1"),
       )
@@ -77,7 +80,7 @@ async function checkMotion() {
 
   // (b) every reveal element is fully shown after scrolling to the bottom in steps.
   const full = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await full.goto(siteUrl, { waitUntil: "networkidle" });
+  await full.goto(url(routePaths.about), { waitUntil: "networkidle" });
   const height = await full.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y <= height; y += 400) {
     await full.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
@@ -85,12 +88,30 @@ async function checkMotion() {
   }
   await full.waitForTimeout(900);
   const total = await full.locator("[data-reveal]").count();
-  assert(total >= 9, `Expected reveal targets, found ${total}`);
+  assert(total >= 4, `Expected reveal targets, found ${total}`);
   assert(
     (await full.locator("[data-reveal]:not([data-revealed])").count()) === 0,
     "A [data-reveal] element was never revealed",
   );
   assert((await revealed(full)) === 0, "A revealed element is not at opacity 1");
+  // Reveals also run on a page reached by client navigation.
+  await full.getByRole("link", { name: "Research", exact: true }).first().click();
+  await full.waitForURL(url(routePaths.research));
+  const researchHeight = await full.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y <= researchHeight; y += 400) {
+    await full.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+    await full.waitForTimeout(60);
+  }
+  await full.waitForTimeout(900);
+  assert(
+    (await full.locator("[data-reveal]:not([data-revealed])").count()) === 0 &&
+      (await full.locator("[data-reveal]").count()) > 0,
+    "Reveals did not run after client navigation",
+  );
+  assert(
+    (await revealed(full)) === 0,
+    "An element is not at opacity 1 after client navigation",
+  );
   await full.close();
 
   // (c) reduced motion: everything is shown at once, with no scrolling and no movement.
@@ -99,22 +120,27 @@ async function checkMotion() {
     reducedMotion: "reduce",
   });
   const rp = await reduced.newPage();
-  await rp.goto(siteUrl, { waitUntil: "load" });
-  const stuck = await rp.evaluate(
-    () =>
-      [
-        ...document.querySelectorAll(
-          "[data-reveal], [data-reveal] .flow-box, .section > h2, .section-body, h1 .hl, h1 .hl > span",
-        ),
-      ].filter((el) => {
-        const style = getComputedStyle(el);
-        return (
-          style.opacity !== "1" ||
-          (style.transform !== "none" && style.transform !== "matrix(1, 0, 0, 1, 0, 0)")
-        );
-      }).length,
-  );
-  assert(stuck === 0, `${stuck} elements are hidden or moved under reduced motion`);
+  for (const path of Object.values(routePaths)) {
+    await rp.goto(url(path), { waitUntil: "load" });
+    const stuck = await rp.evaluate(
+      () =>
+        [
+          ...document.querySelectorAll(
+            "[data-reveal], [data-reveal] .flow-box, .section > :is(h1, h2), .section-body, h1 .hl, h1 .hl > span",
+          ),
+        ].filter((el) => {
+          const style = getComputedStyle(el);
+          return (
+            style.opacity !== "1" ||
+            (style.transform !== "none" && style.transform !== "matrix(1, 0, 0, 1, 0, 0)")
+          );
+        }).length,
+    );
+    assert(
+      stuck === 0,
+      `${stuck} elements are hidden or moved under reduced motion on /${path}`,
+    );
+  }
   await reduced.close();
 }
 
@@ -153,27 +179,12 @@ try {
   assert((await page.title()) === "Samuel Sanjaya — Blockchain researcher", "Unexpected title");
   assert((await page.locator("h1").count()) === 1, "Expected exactly one h1");
   assert(
-    await page
-      .getByRole("heading", {
-        name: "Keeping digital assets identifiable and verifiable.",
-        level: 1,
-      })
-      .isVisible(),
-    "Hero heading is not visible",
+    (await page.locator("h1").textContent()) === profile.name,
+    "Home h1 should be the name",
   );
+  assert(await page.locator("h1").isVisible(), "Hero heading is not visible");
   assert((await page.locator("html").getAttribute("lang")) === "en", "Expected html lang en");
-
-  for (const id of [
-    "research",
-    "publications",
-    "software",
-    "experience",
-    "awards",
-    "cv",
-    "contact",
-  ]) {
-    assert((await page.locator(`#${id}`).count()) === 1, `Missing #${id} section`);
-  }
+  assert((await page.locator(".name-kana").count()) === 0, "English shows no katakana name");
 
   const externalLinks = await page.locator('a[target="_blank"]').evaluateAll((links) =>
     links.map((link) => ({
@@ -182,7 +193,7 @@ try {
       label: link.getAttribute("aria-label"),
     })),
   );
-  assert(externalLinks.length >= 5, "Expected publication, project, and profile links");
+  assert(externalLinks.length >= 3, "Expected the paper and profile links");
   assert(
     externalLinks.every((link) => link.rel?.includes("noreferrer")),
     "Unsafe external link rel",
@@ -192,15 +203,13 @@ try {
     "External link lacks an accessible warning",
   );
 
+  await page.goto(url(routePaths.demo), { waitUntil: "networkidle" });
+  assert((await page.locator("h1").textContent()) === "Demo", "Demo page h1 is wrong");
   await page.getByRole("button", { name: "Different image" }).click();
   const verdict = await page.getByRole("status").textContent();
   assert(/(Passes|Fails) Gate/.test(verdict ?? ""), "Demo verdict is missing");
   assert((await page.locator(".demo-table tbody tr").count()) === 4, "Expected four hash rows");
 
-  assert(
-    (await page.locator("h1").textContent()) === profile.headline.en,
-    "English h1 text differs from the headline string",
-  );
   assert((await page.locator(".bit-grid").count()) === 4, "Expected one bit grid per hash");
 
   // Manipulations: Reset gives distance 0 on every hash, flips cancel a half turn.
@@ -300,36 +309,128 @@ try {
   );
   await page.setViewportSize(wide);
 
-  await page.getByRole("link", { name: "Publications", exact: true }).click();
-  await page.waitForURL("**/#publications");
+  // Deep links: every URL loads directly with 200 and its own h1.
+  const h1Of = {
+    home: profile.name,
+    research: "Research",
+    demo: "Demo",
+    publications: "Publications and talks",
+    about: "About",
+  };
+  for (const [id, path] of Object.entries(routePaths)) {
+    const response = await page.goto(url(path), { waitUntil: "networkidle" });
+    assert(response?.status() === 200, `/${path}: expected 200, got ${response?.status()}`);
+    assert((await page.locator("h1").count()) === 1, `/${path}: expected one h1`);
+    assert(
+      (await page.locator("h1").textContent()) === h1Of[id],
+      `/${path}: h1 is ${await page.locator("h1").textContent()}`,
+    );
+    assert(
+      (await page.locator("footer a[href^='mailto:']").count()) === 1,
+      `/${path}: footer lacks the email link`,
+    );
+  }
+  for (const path of ["404.html", "no-such-page/"]) {
+    const response = await page.goto(new URL(path, siteUrl).href, { waitUntil: "networkidle" });
+    assert(response?.status() === 200, `/${path}: expected the app shell`);
+    assert(
+      (await page.locator("h1").textContent()) === "Page not found.",
+      `/${path}: expected the not-found view`,
+    );
+    assert(
+      (await page.getByRole("link", { name: "Back to home" }).getAttribute("href")) ===
+        new URL(siteUrl).pathname,
+      "Not-found link does not go home",
+    );
+  }
+
+  // Client navigation: URL, h1, title, aria-current and focus change; the document does not reload.
+  await page.goto(siteUrl, { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    window.__marker = "alive";
+  });
+  const nav = page.locator("nav.header-nav");
+  const goTo = async (id, label) => {
+    await nav.getByRole("link", { name: label, exact: true }).click();
+    await page.waitForURL(url(routePaths[id]));
+    assert((await page.locator("h1").textContent()) === h1Of[id], `Client nav to ${id}: h1`);
+    assert(
+      (await page.title()) === `${label} — Samuel Sanjaya`,
+      `Client nav to ${id}: title is ${await page.title()}`,
+    );
+    assert(
+      (await nav.locator('[aria-current="page"]').textContent()) === label,
+      `Client nav to ${id}: aria-current`,
+    );
+    assert((await page.evaluate(() => window.__marker)) === "alive", `${id}: full reload`);
+    assert(
+      (await page.evaluate(() => document.activeElement?.id)) === "main-content",
+      `${id}: focus did not move to main`,
+    );
+    assert((await page.evaluate(() => window.scrollY)) === 0, `${id}: did not scroll to top`);
+  };
+  await goTo("research", "Research");
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
+  await goTo("demo", "Demo");
+  await goTo("publications", "Publications");
+  await goTo("about", "About");
+  await page.goBack();
+  await page.waitForURL(url(routePaths.publications));
   assert(
-    await page.getByRole("heading", { name: "Publications and talks", level: 2 }).isVisible(),
-    "Publication navigation failed",
+    (await page.locator("h1").textContent()) === h1Of.publications,
+    "Back did not return to Publications",
+  );
+  assert((await page.evaluate(() => window.__marker)) === "alive", "Back reloaded the page");
+  await page.getByRole("link", { name: "Samuel Sanjaya", exact: true }).first().click();
+  await page.waitForURL(siteUrl);
+  assert((await page.locator("h1").textContent()) === profile.name, "Wordmark did not go Home");
+  await page.getByRole("link", { name: /Preliminary Study/ }).click();
+  await page.waitForURL(`${url(routePaths.publications)}#css-2026`);
+  assert(
+    await page.locator("#css-2026").isVisible(),
+    "Working block did not reach its publication",
   );
 
+  // Language: switching on /demo/ and navigating on keeps Japanese and the katakana name.
+  await page.goto(url(routePaths.demo), { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "日本語" }).click();
   await page.waitForFunction(() => document.documentElement.lang === "ja");
   assert(
-    (await page.locator("html").getAttribute("lang")) === "ja",
-    "Language switch did not set html lang ja",
-  );
-  assert(
-    await page.getByRole("heading", { name: "論文・発表", level: 2 }).isVisible(),
-    "Japanese section heading is not visible",
-  );
-  assert(
-    await page
-      .getByRole("heading", { name: "デジタル資産を、識別可能かつ検証可能に。", level: 1 })
-      .isVisible(),
-    "Japanese headline is not visible",
-  );
-  assert(
-    (await page.locator("h1").textContent()) === profile.headline.ja,
-    "Japanese h1 text differs from the headline string",
-  );
-  assert(
     await page.getByRole("heading", { name: "ハッシュから見た画像", level: 4 }).isVisible(),
     "Japanese panel heading is not visible",
+  );
+  assert(
+    (await page.locator(".header-kana").textContent()) === profile.nameKana,
+    "Header lacks the katakana name",
+  );
+  await nav.getByRole("link", { name: "経歴", exact: true }).click();
+  await page.waitForURL(url(routePaths.about));
+  assert((await page.locator("html").getAttribute("lang")) === "ja", "Language was lost");
+  assert((await page.locator("h1").textContent()) === "経歴", "Japanese About h1");
+  assert((await page.title()) === `経歴 — ${profile.nameKana}`, "Japanese title");
+  assert(
+    (await page.locator(".header-kana").textContent()) === profile.nameKana,
+    "Katakana name missing on About",
+  );
+  assert(
+    (await page.evaluate(() => localStorage.getItem("lang"))) === "ja",
+    "Language choice was not stored",
+  );
+  await page.getByRole("link", { name: "Samuel Sanjaya", exact: true }).first().click();
+  await page.waitForURL(siteUrl);
+  assert(
+    (await page.locator("h1").textContent()) === `${profile.nameKana} ${profile.name}`,
+    "Japanese Home h1 should hold both names",
+  );
+  const kanaAbove = await page.evaluate(() => {
+    const kana = document.querySelector(".name-kana")?.getBoundingClientRect();
+    const latin = document.querySelector(".name-latin")?.getBoundingClientRect();
+    return Boolean(kana && latin && kana.bottom <= latin.top + 1);
+  });
+  assert(kanaAbove, "Katakana line should sit above the Latin name");
+  assert(
+    await page.getByText(profile.headline.ja).isVisible(),
+    "Japanese lead line is not visible",
   );
   await page.getByRole("button", { name: "EN" }).click();
   await page.waitForFunction(() => document.documentElement.lang === "en");
@@ -350,6 +451,7 @@ try {
     "Skip link did not move focus to main",
   );
 
+  await page.goto(url(routePaths.about), { waitUntil: "networkidle" });
   const cvHref = await page
     .getByRole("link", { name: "Download CV (PDF)" })
     .getAttribute("href");
@@ -387,6 +489,15 @@ try {
     overflow.content <= overflow.viewport,
     `Mobile horizontal overflow: ${overflow.content}px > ${overflow.viewport}px`,
   );
+  for (const path of Object.values(routePaths)) {
+    await page.goto(url(path), { waitUntil: "networkidle" });
+    const o = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    assert(o.content <= o.viewport, `Overflow at 390px on /${path}: ${o.content}px`);
+  }
+  await page.goto(siteUrl, { waitUntil: "networkidle" });
 
   await checkMotion();
 

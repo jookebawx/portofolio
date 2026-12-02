@@ -336,6 +336,11 @@ h1 {
   display: block;
 }
 
+/* The Latin name stays on one line in Japanese too (":lang(ja) .hl" would stack the words). */
+.name-latin .hl {
+  display: inline-block;
+}
+
 h1:lang(ja),
 :lang(ja) h1 {
   line-height: 1.12;
@@ -1075,7 +1080,7 @@ h4 {
       transform 500ms var(--ease);
   }
 
-  html.motion .section[data-revealed] > h2,
+  html.motion .section[data-revealed] > :is(h1, h2),
   html.motion .section[data-revealed] .section-body {
     opacity: 1;
     transform: none;
